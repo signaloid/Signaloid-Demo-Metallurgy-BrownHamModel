@@ -138,8 +138,7 @@ main(int argc, char *  argv[])
 	 *	applicable) lives inside `calculateOutputMonteCarlo`. UxHw mode runs a
 	 *	single distributional evaluation inside `calculateOutputUxHw`.
 	 */
-	bool isSelectedOutputScalar = (arguments.common.outputSelect != kOutputDistributionIndexMax) &&
-	                              (outputVariableTypes[arguments.common.outputSelect] == kOutputVariableTypeScalar);
+	const bool isScalarOutputSelected = isSelectedOutputScalar(&arguments.common, outputVariableTypes, kOutputDistributionIndexMax);
 
 	if (arguments.common.isMonteCarloMode)
 	{
@@ -151,7 +150,7 @@ main(int argc, char *  argv[])
 		 *	For scalar outputs, the kernel has already written the correct value to
 		 *	`outputVariables[outputSelect]`. This demo has no scalar outputs so this branch is always executed in Monte Carlo mode.
 		 */
-		if (!isSelectedOutputScalar)
+		if (!isScalarOutputSelected)
 		{
 			meanAndVariance = calculateMeanAndVarianceOfDoubleSamples(monteCarloOutputSamples, arguments.common.numberOfMonteCarloIterations);
 			output          = outputVariables[arguments.common.outputSelect] = meanAndVariance.mean;
@@ -193,7 +192,7 @@ main(int argc, char *  argv[])
 		 */
 		CommonCommandLineArguments printArguments = arguments.common;
 
-		if (arguments.common.isMonteCarloMode && isSelectedOutputScalar)
+		if (arguments.common.isMonteCarloMode && isScalarOutputSelected)
 		{
 			printArguments.isMonteCarloMode             = false;
 			printArguments.numberOfMonteCarloIterations = 1;
@@ -210,7 +209,8 @@ main(int argc, char *  argv[])
 				outputVariables,
 				outputVariableDescriptions,
 				kOutputDistributionIndexMax,
-				applicationDescription
+				applicationDescription,
+				outputVariableTypes
 			);
 		}
 		/*
@@ -224,7 +224,8 @@ main(int argc, char *  argv[])
 				outputVariables,
 				outputVariableNames,
 				outputVariableDescriptions,
-				monteCarloOutputSamples
+				monteCarloOutputSamples,
+				outputVariableTypes
 			);
 		}
 
@@ -242,7 +243,7 @@ main(int argc, char *  argv[])
 	 */
 	if (arguments.common.isMonteCarloMode)
 	{
-		size_t samplesToSave = isSelectedOutputScalar
+		size_t samplesToSave = isScalarOutputSelected
 		                ? 1
 		                : arguments.common.numberOfMonteCarloIterations;
 
